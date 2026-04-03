@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لوحة تحكم جودة المياه</title>
+<style>
+body { font-family: Arial, sans-serif; direction: rtl; padding: 20px; }
+h1 { text-align: center; }
+label { display: block; margin-top: 10px; }
+select, input[type=text] { width: 100%; padding: 8px; margin-top: 5px; }
+button { margin-top: 20px; padding: 10px 15px; font-size: 16px; cursor: pointer; }
+.result { margin-top: 20px; padding: 15px; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h1>لوحة تحكم جودة المياه</h1>
+
+<label>اسم المستخدم:</label>
+<input type="text" id="username">
+
+<label>لون المياه:</label>
+<select id="color">
+  <option>شفافة</option>
+  <option>صفراء</option>
+  <option>بنية</option>
+  <option>رمادية</option>
+  <option>غير واضح</option>
+  <option>غير ذلك</option>
+</select>
+
+<label>رائحة المياه:</label>
+<select id="smell">
+  <option>لا توجد</option>
+  <option>كلور</option>
+  <option>صدأ</option>
+  <option>كبريت</option>
+  <option>غريبة</option>
+  <option>غير ذلك</option>
+</select>
+
+<label>طعم المياه:</label>
+<select id="taste">
+  <option>طبيعي</option>
+  <option>معدني</option>
+  <option>ملح</option>
+  <option>مر</option>
+  <option>غير معروف</option>
+  <option>غير ذلك</option>
+</select>
+
+<label>شوائب:</label>
+<select id="impurities">
+  <option>لا يوجد</option>
+  <option>رمل</option>
+  <option>جزيئات صغيرة</option>
+  <option>شوائب واضحة</option>
+  <option>غير ذلك</option>
+</select>
+
+<label>عمر المواسير:</label>
+<select id="pipe_age">
+  <option>أقل من 5 سنوات</option>
+  <option>5–10 سنوات</option>
+  <option>أكثر من 10 سنوات</option>
+  <option>غير معروف</option>
+  <option>غير ذلك</option>
+</select>
+
+<label>ضغط المياه:</label>
+<select id="pressure">
+  <option>ضعيف</option>
+  <option>متوسط</option>
+  <option>قوي</option>
+  <option>غير ذلك</option>
+</select>
+
+<label>خزان مياه:</label>
+<select id="tank">
+  <option>نعم</option>
+  <option>لا</option>
+  <option>غير ذلك</option>
+</select>
+
+<button onclick="analyze()">تحليل المياه</button>
+
+<div class="result" id="result"></div>
+
+<script>
+function calculate_pollution(data) {
+  let score = 0;
+  if(['بنية','رمادية','صفراء'].includes(data.color)) score += 20;
+  if(['رمل','جزيئات صغيرة','شوائب واضحة'].includes(data.impurities)) score += 30;
+  if(['5–10 سنوات','أكثر من 10 سنوات'].includes(data.pipe_age)) score += 15;
+  return score;
+}
+
+function water_quality(pollution) {
+  return 100 - pollution;
+}
+
+function water_status(quality) {
+  if(quality>=80) return '🟢 صالحة للشرب';
+  else if(quality>=50) return '🟡 صالحة للاستخدام فقط';
+  else return '🔴 غير صالحة';
+}
+
+function suggested_solution(data){
+  let solutions = [];
+  if(['رمل','جزيئات صغيرة','شوائب واضحة'].includes(data.impurities)) solutions.push('فلتر رواسب');
+  if(data.smell==='كلور') solutions.push('فلتر كربون');
+  if(['مر','ملح'].includes(data.taste)) solutions.push('فلتر 3 مراحل');
+  return solutions.length ? solutions.join(', ') : 'لا حاجة لفلتر';
+}
+
+function analyze() {
+  let data = {
+    color: document.getElementById('color').value,
+    smell: document.getElementById('smell').value,
+    taste: document.getElementById('taste').value,
+    impurities: document.getElementById('impurities').value,
+    pipe_age: document.getElementById('pipe_age').value,
+    pressure: document.getElementById('pressure').value,
+    tank: document.getElementById('tank').value
+  };
+  
+  let pollution = calculate_pollution(data);
+  let quality = water_quality(pollution);
+  let status = water_status(quality);
+  let solution = suggested_solution(data);
+  
+  let username = document.getElementById('username').value || 'المستخدم';
+  
+  document.getElementById('result').innerHTML =
+    `<strong>${username}</strong><br>
+    درجة جودة المياه: ${quality}<br>
+    نسبة التلوث: ${pollution}%<br>
+    الحالة: ${status}<br>
+    الحل المقترح: ${solution}<br>
+    <a href="data:text/html,${encodeURIComponent(`<h1>نتيجة تحليل المياه</h1><p>${username}، جودة المياه: ${quality}, التلوث: ${pollution}%, الحالة: ${status}, الحل: ${solution}</p>`)}" target="_blank">📄 افتح النتيجة في صفحة جديدة</a>`;
+}
+</script>
+
+</body>
+</html>
